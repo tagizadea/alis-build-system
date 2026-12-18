@@ -30,7 +30,7 @@ void Manager::init_manager(){
     if(!about.is_open()){
         ABS_FATAL(cat::Manager, "manager.about_open_fail");
     }
-    about << "Ali's Build System for C/C++.\nVersion number: 1.3.0-beta";
+    about << "Ali's Build System for C/C++.\nVersion number: 1.3.1-beta";
     about.close();
 
     manager.include_paths.push_back("./");

@@ -764,8 +764,8 @@ shared_ptr<Value> n_funs::system(vector<shared_ptr<Value>> args, Env* env){
     }
     
     StringVal* temp = (StringVal*)args[0].get();
-    ::system(temp->val.c_str());
-    return env->lookUpVar("Null");
+    int ret = exec(temp->val);
+    return Make_Number(ret);
 }
 
 shared_ptr<Value> n_funs::Ntrack(vector<shared_ptr<Value>> args, Env* env){
@@ -962,21 +962,15 @@ shared_ptr<Value> n_funs::compile(vector<shared_ptr<Value>> args, Env* env){
         for(const auto& i : temp_v){
             ObjectValue* x = static_cast<ObjectValue*>(i.get());
             if(hasRequiredKeys(x)) temp_Argument.push_back(x);
-            else{
-                ABS_FATAL(cat::Operations, "ops.compile_structure");
-            }
+            else ABS_FATAL(cat::Operations, "ops.compile_structure");
         }
     }
     else if(args.size() == 1 && args[0]->getType() == ValueType::Object){
         ObjectValue* x = static_cast<ObjectValue*>(args[0].get());
         if(hasRequiredKeys(x)) temp_Argument.push_back(x);
-        else{
-            ABS_FATAL(cat::Operations, "ops.compile_structure");
-        }
+        else ABS_FATAL(cat::Operations, "ops.compile_structure");
     }
-    else{
-        ABS_FATAL(cat::Operations, "ops.compile_wrong_arg");
-    }
+    else ABS_FATAL(cat::Operations, "ops.compile_wrong_arg");
 
     auto& manager = Manager::getInstance();
     auto result = make_shared<ListValue>();
@@ -1041,9 +1035,7 @@ shared_ptr<Value> n_funs::compile(vector<shared_ptr<Value>> args, Env* env){
             // Compute build hash = content_hash + flags_hash
             uint64_t content_hash = 0;
             auto file_it = manager.FileCache.find(src_path);
-            if(file_it != manager.FileCache.end()){
-                content_hash = file_it->second.content_hash;
-            }
+            if(file_it != manager.FileCache.end()) content_hash = file_it->second.content_hash;
             else{
                 // Track the file to get its content hash
                 Manager::FileCacheEntry entry = manager.track(src_path);
@@ -1087,9 +1079,7 @@ shared_ptr<Value> n_funs::compile(vector<shared_ptr<Value>> args, Env* env){
             vector <int> statuses = execParallel(commands);
 
             for(size_t i = 0; i < statuses.size(); ++i){
-                if(statuses[i] != 0){
-                    ABS_FATAL(cat::Operations, "ops.compile_fail", cmd_src_paths[i], statuses[i]);
-                }
+                if(statuses[i] != 0) ABS_FATAL(cat::Operations, "ops.compile_fail", cmd_src_paths[i], statuses[i]);
                 else ABS_INFO(cat::Operations, "ops.compile_success", cmd_src_paths[i], statuses[i]);
 
                 // Update object cache
